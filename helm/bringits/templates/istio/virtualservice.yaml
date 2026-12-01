@@ -1,0 +1,16 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: bringits-routing
+  namespace: {{ .Release.Namespace }}
+spec:
+  hosts:
+    - bringits-service.{{ .Release.Namespace }}.svc.cluster.local
+  http:
+    - route:
+        {{- range $version := .Values.versions }}
+        - destination:
+            host: bringits-service.{{ $.Release.Namespace }}.svc.cluster.local
+            subset: {{ $version.name | quote }}
+          weight: {{ $version.weight }}
+        {{- end }}

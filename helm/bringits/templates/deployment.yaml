@@ -3,18 +3,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: app-{{ $version }}
+  name: app-{{ $version.name }}
 spec:
   replicas: {{ $.Values.replicaCount }}
   selector:
     matchLabels:
       app: bringits
-      version: {{ $version }}
+      version: {{ $version.name }}
   template:
     metadata:
       labels:
         app: bringits
-        version: {{ $version }}
+        version: {{ $version.name }}
     spec:
       containers:
         - name: app
@@ -25,7 +25,7 @@ spec:
               containerPort: {{ $.Values.containerPort }}
           env:
             - name: VERSION
-              value: {{ $version | quote }}
+              value: {{ $version.name | quote }}
             - name: API_KEY
               valueFrom: 
                 secretKeyRef:

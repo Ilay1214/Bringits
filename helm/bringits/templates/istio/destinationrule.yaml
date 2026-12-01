@@ -1,0 +1,13 @@
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: bringits-destination
+  namespace: {{ .Release.Namespace }}
+spec:
+  host: bringits-service.{{ .Release.Namespace }}.svc.cluster.local
+  subsets:
+    {{- range $version := .Values.versions }}
+    - name: {{ $version.name | quote }}
+      labels:
+        version: {{ $version.name | quote }}
+    {{- end }}
