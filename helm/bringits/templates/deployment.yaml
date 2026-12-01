@@ -29,7 +29,7 @@ spec:
             - name: API_KEY
               valueFrom: 
                 secretKeyRef:
-                  name: bringist-secret
+                  name: bringits-secret
                   key: API_KEY
           resources:
             {{- toYaml $.Values.resources | nindent 12 }}
