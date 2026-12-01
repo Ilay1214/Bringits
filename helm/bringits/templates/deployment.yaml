@@ -1,0 +1,58 @@
+{{- range $version := .Values.versions }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-{{ $version }}
+spec:
+  replicas: {{ $.Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: bringits
+      version: {{ $version }}
+  template:
+    metadata:
+      labels:
+        app: bringits
+        version: {{ $version }}
+    spec:
+      containers:
+        - name: app
+          image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ $.Values.containerPort }}
+          env:
+            - name: VERSION
+              value: {{ $version | quote }}
+            - name: API_KEY
+              valueFrom: 
+                secretKeyRef:
+                  name: bringist-secret
+                  key: API_KEY
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+
+          startupProbe: 
+            httpGet: 
+              path: /health
+              port: http
+            failureThreshold: 12
+            periodSeconds: 5
+          
+          livenessProbe: 
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          
+          readinessProbe:
+            httpGet: 
+              path: /health
+              port: http
+            periodSeconds: 5
+
+{{ end }}
