@@ -8,7 +8,7 @@ class Settings(BaseModel):   # define the class variable with pydantic
     app_name: str
     app_env: str
     version: str
-    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CREITICAL"]
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 
     cpu_threshold: float = Field(ge=0, le=100)
     memory_threshold: float = Field(ge=0, le=100)
